@@ -678,14 +678,14 @@ def _detect_format_from_content(filename: FileOrPath) -> str | None:
     try:
         if not fileobj.readable():
             return None
-        if hasattr(fileobj, "peek"):
-            bs = fileobj.peek(6)
-        elif hasattr(fileobj, "seekable") and fileobj.seekable():
+        bs = fileobj.peek(6) if hasattr(fileobj, "peek") else b""
+        # peek() may return only the bytes remaining in the current buffer.
+        if len(bs) < 6 and hasattr(fileobj, "seekable") and fileobj.seekable():
             current_pos = fileobj.tell()
-            bs = fileobj.read(6)
-            fileobj.seek(current_pos)
-        else:
-            return None
+            try:
+                bs = fileobj.read(6)
+            finally:
+                fileobj.seek(current_pos)
 
         if bs[:2] == b"\x1f\x8b":
             # https://tools.ietf.org/html/rfc1952#page-6

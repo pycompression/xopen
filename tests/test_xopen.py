@@ -184,6 +184,16 @@ def test_detect_format_from_content(ext):
         assert ext[1:] == detected
 
 
+@pytest.mark.parametrize("compress", [gzip.compress, lzma.compress, bytes])
+def test_detect_format_across_buffer_boundary(compress):
+    payload = b"some data"
+    raw = io.BytesIO(b"abc" + compress(payload))
+    with io.BufferedReader(raw, buffer_size=4) as source:
+        assert source.read(3) == b"abc"
+        with xopen(source, "rb", threads=0) as reader:
+            assert reader.read() == payload
+
+
 def test_detect_file_format_from_content(ext, tmp_path):
     path = tmp_path / f"file.txt{ext}.test"
     shutil.copy(TEST_DIR / f"file.txt{ext}", path)

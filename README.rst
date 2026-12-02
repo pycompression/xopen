@@ -196,6 +196,8 @@ development version
   on Windows before (and only sometimes).
 * Dropped support for Python 3.10
 * Started supporting Python 3.15
+* Detect compressed data on seekable input streams even when the file
+  signature spans two read buffers.
 
 v2.1.0 (2026-06-03)
 ~~~~~~~~~~~~~~~~~~~
