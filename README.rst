@@ -190,6 +190,8 @@ Changelog
 development version
 ~~~~~~~~~~~~~~~~~~~
 
+* Preserve earlier buffered writes when appending or writing compressed data
+  to an open binary file with an external compressor.
 * #181/#168: Added lz4 as supported compression format.
   Contributed by @Dev-iL and @gnzsnz.
 * PipedCompressionReader no longer has seek/tell methods. This only worked
