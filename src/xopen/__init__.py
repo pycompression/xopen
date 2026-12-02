@@ -220,6 +220,9 @@ class _PipedCompressionProgram(io.IOBase):
         else:
             if self._compresslevel is not None:
                 self._program_args += ["-" + str(self._compresslevel)]
+            # The child writes directly to the fd, bypassing the caller's buffer.
+            if not self.closefd and hasattr(self.fileobj, "flush"):
+                self.fileobj.flush()
             stdout = self.fileobj  # type: ignore
         try:
             self.process = subprocess.Popen(

@@ -291,6 +291,17 @@ def test_append(ext, threads, tmp_path):
         assert appended == reference
 
 
+@pytest.mark.skipif(not shutil.which("xz"), reason="xz program not installed")
+@pytest.mark.parametrize("threads", [0, 1])
+def test_append_xz_after_buffered_member(tmp_path, threads):
+    path = tmp_path / "members.xz"
+    with path.open("wb") as output:
+        output.write(lzma.compress(b"first\n"))
+        with xopen(output, "ab", threads=threads) as writer:
+            writer.write(b"second\n")
+    assert lzma.decompress(path.read_bytes()) == b"first\nsecond\n"
+
+
 @pytest.mark.parametrize("ext", extensions)
 def test_append_text(ext, tmp_path):
     text = "AB"
