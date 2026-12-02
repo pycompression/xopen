@@ -183,6 +183,12 @@ the ``compression.zstd`` module in the standard library is used.
 * If the above fails (because no ``zstd`` program is available) or if ``threads`` is 0,
   the ``backports.zstd`` or ``compression.zstd`` package is used.
 
+Read Zstandard data sequentially for portable code. Seeking depends on the
+selected backend. For example, ``seek(0, os.SEEK_END)`` raises
+``io.UnsupportedOperation`` when reading from the external ``zstd`` process.
+Reopen the stream to read it again, or decompress it to a regular file when
+you need random access.
+
 
 Changelog
 ---------
