@@ -372,3 +372,20 @@ def test_piped_tool_fails_on_close(tmp_path):
         ) as f:
             f.write(b"Hello")
     assert "exit code 5" in e.value.args[0]
+
+
+
+def test_gzip_reader_seek(gzip_writer, tmp_path):
+    path = tmp_path / "two-lines.gz"
+    path.write_bytes(gzip.compress(CONTENT))
+
+    with _PipedCompressionProgram(path, "rb", None, 1, gzip_writer) as reader:
+        assert not reader.seekable()
+        with pytest.raises(io.UnsupportedOperation):
+            reader.seek(len(CONTENT_LINES[0]))
+        assert reader.read() == CONTENT
+
+    with xopen(path, "rb", threads=0) as reader:
+        assert reader.seekable()
+        reader.seek(len(CONTENT_LINES[0]))
+        assert reader.read() == CONTENT_LINES[1]
