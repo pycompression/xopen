@@ -148,6 +148,10 @@ required for ``threads=0``. On PyPy, use the command-line program.
 (``gzip.open``, ``lzma.open``, ``bz2.open``)
 if none of the other methods can be used.
 
+Gzip streams read through an external program are sequential.
+Check ``seekable()`` before calling ``seek()``.
+Use ``xopen(path, "rb", threads=0)`` to seek in a local gzip file.
+
 
 Reproducibility
 ---------------
