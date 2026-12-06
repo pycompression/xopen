@@ -122,6 +122,11 @@ using a library that supports threads.
 
 Set threads to 0 to force xopen to use only the main Python thread.
 
+Calling ``flush()`` on a gzip writer that uses an external compressor is a no-op.
+The compressor may buffer data until the stream closes.
+To flush output while continuing to write, open gzip files with
+``xopen(path, "wb", threads=0)`` and call ``flush()`` on the resulting file.
+
 
 Backends
 --------

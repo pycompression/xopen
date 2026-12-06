@@ -372,3 +372,23 @@ def test_piped_tool_fails_on_close(tmp_path):
         ) as f:
             f.write(b"Hello")
     assert "exit code 5" in e.value.args[0]
+
+
+
+def test_gzip_flush(gzip_writer, tmp_path, monkeypatch):
+    piped_path = tmp_path / "piped.gz"
+    with _PipedCompressionProgram(piped_path, "wb", 1, 1, gzip_writer) as writer:
+        writer.write(CONTENT_LINES[0])
+        with monkeypatch.context() as patch:
+            patch.setattr(writer._file, "flush", lambda: pytest.fail("pipe was flushed"))
+            writer.flush()
+        writer.write(CONTENT_LINES[1])
+    assert gzip.decompress(piped_path.read_bytes()) == CONTENT
+
+    local_path = tmp_path / "local.gz"
+    with xopen(local_path, "wb", threads=0) as writer:
+        writer.write(CONTENT_LINES[0])
+        writer.flush()
+        assert local_path.stat().st_size > 10
+        writer.write(CONTENT_LINES[1])
+    assert gzip.decompress(local_path.read_bytes()) == CONTENT
